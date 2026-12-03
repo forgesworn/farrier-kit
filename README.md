@@ -18,6 +18,8 @@ can verify payments the same way.
 It is not a wallet and not a node client. It holds no keys and moves no money. It
 decodes, resolves, and verifies.
 
+**Needs:** Node.js 18+ or a browser. Decoding invoices and checking preimages need no network; resolving a Lightning Address fetches its host. No node, wallet, key or account.
+
 **[Try it without installing anything](https://farrier-kit.forgesworn.dev)**: the
 bench runs this library in your browser: decode an invoice, prove a preimage, gate
 a URL, and run the conformance vectors against the same bundle npm would give you.
