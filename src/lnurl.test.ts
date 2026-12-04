@@ -1,6 +1,6 @@
 import { sha256 } from '@noble/hashes/sha2'
 import { bytesToHex } from '@noble/hashes/utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { computePaymentHash, generatePreimage } from './preimage.js'
 import {
   assertResolvableUrl,
@@ -424,6 +424,35 @@ describe('resolveLnurlPay', () => {
       },
     })
     expect(guarded).toEqual(['w.example.net', 'pay.example.com'])
+  })
+
+  it('reads the callback back before changing any part of it', async () => {
+    const RealURL = URL
+    class UnreadableURL extends RealURL {
+      constructor(input: string | URL, base?: string | URL) {
+        if (String(input).endsWith('#unreadable')) throw new TypeError('Invalid URL')
+        super(input, base)
+      }
+      override get href(): string {
+        return super.href + '#unreadable'
+      }
+    }
+    const setSpy = vi.spyOn(URLSearchParams.prototype, 'set')
+    vi.stubGlobal('URL', UnreadableURL)
+    try {
+      const { fetchImpl, calls } = fakeFetch({
+        'https://w.example.net/.well-known/lnurlp/bob': { body: METADATA },
+        'https://pay.example.com/cb': { body: { pr: INVOICE_250K } },
+      })
+      await expect(
+        resolveLnurlPay({ address: 'bob@w.example.net', amountSats: 250_000, fetchImpl }),
+      ).rejects.toMatchObject({ code: 'BAD_URL' })
+      expect(setSpy).not.toHaveBeenCalled()
+      expect(calls).toEqual(['https://w.example.net/.well-known/lnurlp/bob'])
+    } finally {
+      vi.unstubAllGlobals()
+      setSpy.mockRestore()
+    }
   })
 
   it('validates amounts before any network traffic', async () => {
