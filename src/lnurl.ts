@@ -399,6 +399,8 @@ export async function resolveLnurlPay(opts: ResolveLnurlPayOptions): Promise<Res
   let callback: URL
   try {
     callback = new URL(metadata.callback)
+    // read the parsed URL back before changing any part of it
+    new URL(callback.href)
   } catch {
     fail('BAD_URL', 'LNURL-pay callback is not a URL')
   }
