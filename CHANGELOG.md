@@ -4,7 +4,14 @@ All notable changes to farrier-kit are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.4] - 2026-12-04
+
+### Fixed
+
+- `resolveLnurlPay` reads the parsed LNURL-pay callback URL back before changing
+  any part of it, so a callback that does not read back is refused with
+  `BAD_URL` before it is requested. Output is unchanged for every callback that
+  reads back.
 
 ### Documented
 
@@ -121,6 +128,7 @@ First release: the audited verification core.
   node-fetch-style bodies, and a NIP-57 zap description-hash binding, along with
   a set of bolt11 parsing footguns.
 
+[1.1.4]: https://github.com/forgesworn/farrier-kit/releases/tag/v1.1.4
 [1.1.2]: https://github.com/forgesworn/farrier-kit/releases/tag/v1.1.2
 [1.1.1]: https://github.com/forgesworn/farrier-kit/releases/tag/v1.1.1
 [1.1.0]: https://github.com/forgesworn/farrier-kit/releases/tag/v1.1.0
